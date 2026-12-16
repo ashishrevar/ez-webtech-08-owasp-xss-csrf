@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Injection concept</title>
+</head>
+<body>
+  <h1>Login query builder (concept demo)</h1>
+  <p>Username: <input id="user" value="ananya"></p>
+  <p>Password: <input id="pass" value="wrongpass"></p>
+  <button onclick="buildVulnerable()">Build query (vulnerable)</button>
+  <button onclick="buildSafe()">Build query (parameterised)</button>
+  <pre id="out">Query will appear here.</pre>
+
+  <script>
+    function buildVulnerable() {
+      const user = document.getElementById('user').value;
+      const pass = document.getElementById('pass').value;
+      // Naive string concatenation, exactly as an unsafe backend would build it.
+      const query = "SELECT * FROM users WHERE username='" + user + "' AND password='" + pass + "';";
+      document.getElementById('out').textContent = query;
+    }
+    function buildSafe() {
+      const user = document.getElementById('user').value;
+      const pass = document.getElementById('pass').value;
+      // Parameterised form: user input is never spliced into the query text.
+      const query = "SELECT * FROM users WHERE username=? AND password=?;\nParameters: [" +
+        JSON.stringify(user) + ", " + JSON.stringify(pass) + "]";
+      document.getElementById('out').textContent = query;
+    }
+  </script>
+</body>
+</html>

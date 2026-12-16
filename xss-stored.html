@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stored XSS</title>
+</head>
+<body>
+  <h1>Guestbook (stored)</h1>
+  <p>Vulnerable wall (renders saved messages as HTML):</p>
+  <div id="wallVulnerable" style="border:1px solid #999; padding:8px; margin-bottom:10px;"></div>
+  <p>Fixed wall (renders saved messages as text):</p>
+  <div id="wallFixed" style="border:1px solid #999; padding:8px; margin-bottom:10px;"></div>
+
+  <input id="msg" size="60" placeholder="Write a message">
+  <button onclick="post()">Post</button>
+  <button onclick="reset()">Clear guestbook</button>
+
+  <script>
+    function render() {
+      const messages = JSON.parse(localStorage.getItem('guestbook') || '[]');
+      const vuln = document.getElementById('wallVulnerable');
+      const fixed = document.getElementById('wallFixed');
+      vuln.innerHTML = '';
+      fixed.innerHTML = '';
+      for (const m of messages) {
+        const vLine = document.createElement('div');
+        vLine.innerHTML = m;          // vulnerable: saved HTML re-parsed on every load
+        vuln.appendChild(vLine);
+
+        const fLine = document.createElement('div');
+        fLine.textContent = m;        // fixed: saved text, never re-parsed
+        fixed.appendChild(fLine);
+      }
+    }
+    function post() {
+      const messages = JSON.parse(localStorage.getItem('guestbook') || '[]');
+      messages.push(document.getElementById('msg').value);
+      localStorage.setItem('guestbook', JSON.stringify(messages));
+      render();
+    }
+    function reset() {
+      localStorage.removeItem('guestbook');
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>

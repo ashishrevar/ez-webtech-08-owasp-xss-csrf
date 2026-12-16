@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reflected XSS</title>
+</head>
+<body>
+  <h1>Search results (reflected)</h1>
+  <p>You searched for:</p>
+  <div id="vulnerable" style="border:1px solid #999; padding:8px; margin-bottom:10px;"></div>
+  <p>Fixed version of the same page:</p>
+  <div id="fixed" style="border:1px solid #999; padding:8px;"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const term = params.get('q') || '';
+
+    // Vulnerable: untrusted input written straight into the DOM as HTML.
+    document.getElementById('vulnerable').innerHTML = 'Hello, ' + term;
+
+    // Fixed: untrusted input written as plain text, never parsed as markup.
+    document.getElementById('fixed').textContent = 'Hello, ' + term;
+  </script>
+</body>
+</html>
